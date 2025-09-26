@@ -60,6 +60,7 @@ export const githubPRsPlugin: WidgetPlugin = {
     repo: '',
     showAvatars: true,
     showLabels: true,
-    maxPRs: 10
+    maxPRs: 10,
+    dismissedPRs: []
   }
 }

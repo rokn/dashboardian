@@ -1,9 +1,10 @@
-import { app, BrowserWindow, shell } from 'electron'
+import { app, BrowserWindow, ipcMain, shell } from 'electron'
 import { join } from 'path'
 
 let mainWindow: BrowserWindow | null = null
 
 function createWindow(): void {
+  console.log('[Main] Creating main window...')
   mainWindow = new BrowserWindow({
     width: 1200,
     height: 800,
@@ -38,6 +39,12 @@ function createWindow(): void {
 
 app.whenReady().then(() => {
   createWindow()
+
+  // IPC handlers
+  ipcMain.handle('open-external', async (event, url: string) => {
+    console.log(`[Main] Opening external URL: ${url}`)
+    await shell.openExternal(url)
+  })
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

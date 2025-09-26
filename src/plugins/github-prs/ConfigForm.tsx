@@ -30,12 +30,12 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({ config, theme, onChange 
 
     try {
       const github = new GitHubService(config.token)
-      const isValid = await github.testConnection(config.owner, config.repo)
+      const result = await github.testConnection(config.owner, config.repo)
 
-      if (isValid) {
+      if (result.success) {
         setTestResult({ success: true, message: 'Connection successful!' })
       } else {
-        setTestResult({ success: false, message: 'Invalid repository or token' })
+        setTestResult({ success: false, message: result.error || 'Invalid repository or token' })
       }
     } catch (error) {
       setTestResult({ success: false, message: 'Connection failed: ' + (error as Error).message })
@@ -152,6 +152,56 @@ export const ConfigForm: React.FC<ConfigFormProps> = ({ config, theme, onChange 
           />
         </label>
       </div>
+
+      {config.dismissedPRs && config.dismissedPRs.length > 0 && (
+        <div style={{ borderTop: `1px solid ${theme.colors.border}`, paddingTop: theme.spacing.md }}>
+          <h4 style={{ ...styles.sectionTitle, color: theme.colors.text }}>Dismissed PRs</h4>
+          <p style={{ color: theme.colors.textSecondary, fontSize: theme.fontSize.sm, marginBottom: theme.spacing.sm }}>
+            {config.dismissedPRs.length} PR(s) are currently hidden from the list
+          </p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+            {config.dismissedPRs.map((prNumber: number) => (
+              <div key={prNumber} style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: theme.spacing.xs,
+                padding: theme.spacing.xs,
+                backgroundColor: theme.colors.surface,
+                borderRadius: theme.borderRadius.sm,
+                border: `1px solid ${theme.colors.border}`
+              }}>
+                <span style={{ color: theme.colors.text, fontSize: theme.fontSize.sm }}>
+                  PR #{prNumber}
+                </span>
+                <button
+                  onClick={() => {
+                    const updatedDismissed = config.dismissedPRs.filter((num: number) => num !== prNumber)
+                    handleChange('dismissedPRs', updatedDismissed)
+                  }}
+                  style={{
+                    ...styles.button,
+                    backgroundColor: theme.colors.success,
+                    padding: '0.25rem 0.5rem',
+                    fontSize: theme.fontSize.xs
+                  }}
+                >
+                  Restore
+                </button>
+              </div>
+            ))}
+          </div>
+          <button
+            onClick={() => handleChange('dismissedPRs', [])}
+            style={{
+              ...styles.button,
+              backgroundColor: theme.colors.warning,
+              marginTop: theme.spacing.sm
+            }}
+          >
+            Restore All Dismissed PRs
+          </button>
+        </div>
+      )}
 
       <div style={{
         padding: theme.spacing.sm,
